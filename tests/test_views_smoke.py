@@ -41,6 +41,17 @@ class ViewsSmokeTests(TestCase):
             amount=Decimal("12.00"),
         )
 
+    def test_landing_page_for_visitors_and_redirect_for_signed_in_users(self) -> None:
+        anon_response = self.client.get(reverse("dashboard:landing"))
+        self.assertEqual(anon_response.status_code, 200)
+        self.assertContains(anon_response, "Run your shop with clarity")
+        self.assertContains(anon_response, reverse("accounts:register"))
+        self.assertContains(anon_response, reverse("accounts:login"))
+
+        self.client.force_login(self.user)
+        auth_response = self.client.get(reverse("dashboard:landing"))
+        self.assertRedirects(auth_response, reverse("dashboard:index"))
+
     def test_public_auth_pages_render_with_password_toggle_and_favicon(self) -> None:
         for name in ("accounts:login", "accounts:register"):
             with self.subTest(name=name):

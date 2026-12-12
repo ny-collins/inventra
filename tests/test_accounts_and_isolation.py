@@ -44,8 +44,9 @@ class AccountsAndIsolationTests(TestCase):
         )
 
     def test_unauthenticated_redirects_to_login(self) -> None:
-        response = self.client.get(reverse("dashboard:index"))
-        self.assertRedirects(response, f"{reverse('accounts:login')}?next=/")
+        dashboard_url = reverse("dashboard:index")
+        response = self.client.get(dashboard_url)
+        self.assertRedirects(response, f"{reverse('accounts:login')}?next={dashboard_url}")
 
     def test_registration_creates_business_profile(self) -> None:
         response = self.client.post(

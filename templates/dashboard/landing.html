@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Smart Inventory &amp; Business Management{% endblock %}
+
+{% block public_page %}
+<header class="bg-white border-bottom sticky-top">
+  <nav class="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a href="{% url 'dashboard:landing' %}" class="text-decoration-none d-flex align-items-center gap-2 text-dark">
+      <img src="{% static 'img/inventra-logo.svg' %}" alt="Inventra logo" width="36" height="36">
+      <div>
+        <span class="fw-bold fs-5 lh-1 d-block">Inventra</span>
+        <span class="text-muted" style="font-size: 0.72rem;">Smart Inventory &amp; Business Suite</span>
+      </div>
+    </a>
+
+    <div class="d-flex align-items-center gap-2">
+      <a href="#features" class="btn btn-link text-decoration-none text-secondary btn-sm d-none d-md-inline-block">Features</a>
+      <a href="#sdg-impact" class="btn btn-link text-decoration-none text-secondary btn-sm d-none d-md-inline-block">SDG Impact</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm">Sign In</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </nav>
+</header>
+
+<!-- Hero Section -->
+<section class="py-5 bg-white border-bottom">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3 fw-semibold">
+          Built for Small &amp; Medium Businesses
+        </span>
+        <h1 class="display-5 fw-bold lh-sm mb-3">
+          Run your shop with clarity, not guesswork.
+        </h1>
+        <p class="lead text-muted mb-4">
+          Inventra gives retailers, boutiques, and small business owners one centralized workspace to track products, record daily sales and restocks, monitor expenses, and prevent stockouts before they cost you a sale.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-4">
+            Create Free Account
+          </a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg px-4">
+            Sign In
+          </a>
+        </div>
+        <div class="mt-4 d-flex flex-wrap gap-4 small text-muted">
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Real-time stock alerts</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Sales &amp; expense reports</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>CSV export included</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card shadow-sm border">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center py-2 px-3">
+            <span class="small fw-semibold text-secondary"><i class="bi bi-speedometer2 me-1"></i>Live Shop Snapshot</span>
+            <span class="badge bg-success-subtle text-success">Stock Synced</span>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-light border">
+                  <div class="text-muted small">Today's Sales</div>
+                  <div class="fs-4 fw-bold text-success">$428.50</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-light border">
+                  <div class="text-muted small">Low-Stock Alerts</div>
+                  <div class="fs-4 fw-bold text-warning">2 items</div>
+                </div>
+              </div>
+            </div>
+            <div class="border rounded-3 overflow-hidden">
+              <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Product</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="fw-medium">Classic Cotton T-Shirt</td>
+                    <td class="text-end">28</td>
+                    <td class="text-end"><span class="badge bg-success-subtle text-success">In Stock</span></td>
+                  </tr>
+                  <tr>
+                    <td class="fw-medium">Denim Everyday Jacket</td>
+                    <td class="text-end">4</td>
+                    <td class="text-end"><span class="badge bg-warning text-dark">Low Stock</span></td>
+                  </tr>
+                  <tr>
+                    <td class="fw-medium">Artisan Cold Brew</td>
+                    <td class="text-end">3</td>
+                    <td class="text-end"><span class="badge bg-warning text-dark">Low Stock</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Features -->
+<section id="features" class="py-5">
+  <div class="container py-lg-3">
+    <div class="text-center mb-5">
+      <h2 class="h3 fw-bold mb-2">Everything you need to manage daily operations</h2>
+      <p class="text-muted mb-0">Designed to replace error-prone notebooks and disconnected spreadsheets.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-3">
+          <div class="card-body">
+            <div class="kpi-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-boxes"></i></div>
+            <h3 class="h6 fw-bold">Product &amp; Stock Control</h3>
+            <p class="text-muted small mb-0">Organize items by category and SKU, track cost and selling prices, and keep accurate real-time stock quantities.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-3">
+          <div class="card-body">
+            <div class="kpi-icon bg-success-subtle text-success mb-3"><i class="bi bi-arrow-left-right"></i></div>
+            <h3 class="h6 fw-bold">Atomic Sales &amp; Restocking</h3>
+            <p class="text-muted small mb-0">Record multi-item sales and supplier purchases with printable receipts and built-in protection against overselling.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-3">
+          <div class="card-body">
+            <div class="kpi-icon bg-warning-subtle text-warning mb-3"><i class="bi bi-bell"></i></div>
+            <h3 class="h6 fw-bold">Low-Stock Notifications</h3>
+            <p class="text-muted small mb-0">Set custom reorder thresholds per product and receive instant navbar and watchlist alerts when items run low.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-3">
+          <div class="card-body">
+            <div class="kpi-icon bg-danger-subtle text-danger mb-3"><i class="bi bi-receipt"></i></div>
+            <h3 class="h6 fw-bold">Business Expense Tracking</h3>
+            <p class="text-muted small mb-0">Log rent, utilities, transport, salaries, and supplies by category so operating costs stay transparent.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-3">
+          <div class="card-body">
+            <div class="kpi-icon bg-info-subtle text-info mb-3"><i class="bi bi-bar-chart-line"></i></div>
+            <h3 class="h6 fw-bold">Dashboard &amp; Trend Charts</h3>
+            <p class="text-muted small mb-0">Monitor inventory value, daily sales, 14-day revenue vs. expense trends, and top-selling products at a glance.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-3">
+          <div class="card-body">
+            <div class="kpi-icon bg-secondary-subtle text-secondary mb-3"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+            <h3 class="h6 fw-bold">Profit Reports &amp; CSV Export</h3>
+            <p class="text-muted small mb-0">Filter sales, restock spend, and gross/net profit by any date range and export clean CSV summaries anytime.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SDG Alignment -->
+<section id="sdg-impact" class="py-5 bg-white border-top border-bottom">
+  <div class="container py-lg-2">
+    <div class="text-center mb-4">
+      <h2 class="h4 fw-bold mb-2">Aligned with Sustainable Development Goals</h2>
+      <p class="text-muted small mb-0">Empowering resilient local businesses with accessible digital tools.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="p-4 rounded-3 border bg-light h-100">
+          <span class="badge bg-primary mb-2">SDG 8</span>
+          <h3 class="h6 fw-bold">Decent Work &amp; Economic Growth</h3>
+          <p class="text-muted small mb-0">Supports small and medium enterprises with accurate record-keeping and stronger day-to-day operational efficiency.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 rounded-3 border bg-light h-100">
+          <span class="badge bg-primary mb-2">SDG 9</span>
+          <h3 class="h6 fw-bold">Industry, Innovation &amp; Infrastructure</h3>
+          <p class="text-muted small mb-0">Brings practical, easy-to-adopt digital inventory infrastructure to traditional retail and boutique workflows.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 rounded-3 border bg-light h-100">
+          <span class="badge bg-primary mb-2">SDG 12</span>
+          <h3 class="h6 fw-bold">Responsible Consumption &amp; Production</h3>
+          <p class="text-muted small mb-0">Helps shops monitor stock levels accurately to curb overstocking, spoilage, and avoidable inventory waste.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="py-4 text-center text-muted small">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>&copy; Inventra — Smart Inventory &amp; Business Management System</span>
+    <div class="d-flex gap-3">
+      <a href="{% url 'accounts:login' %}" class="text-decoration-none text-secondary">Sign In</a>
+      <a href="{% url 'accounts:register' %}" class="text-decoration-none text-secondary">Register</a>
+    </div>
+  </div>
+</footer>
+{% endblock %}

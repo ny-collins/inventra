@@ -5,12 +5,23 @@ from datetime import timedelta
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views import View
 
 from apps.common import normalize_date_range, parse_iso_date
 from apps.dashboard.services import get_dashboard_metrics, get_sales_report
+
+
+class LandingView(View):
+    """Public presentation landing page for visitors; redirects signed-in owners to dashboard."""
+
+    template_name = "dashboard/landing.html"
+
+    def get(self, request):
+        if request.user.is_authenticated:
+            return redirect("dashboard:index")
+        return render(request, self.template_name)
 
 
 class DashboardView(LoginRequiredMixin, View):

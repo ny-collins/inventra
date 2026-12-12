@@ -5,8 +5,10 @@
 <div class="row justify-content-center">
   <div class="col-md-6 col-lg-5">
     <div class="text-center mb-4">
-      <img src="{% static 'img/inventra-logo.svg' %}" alt="Inventra logo" width="52" height="52" class="mb-2">
-      <h1 class="h4 fw-bold mb-1">Create your Inventra account</h1>
+      <a href="{% url 'dashboard:landing' %}" class="text-decoration-none text-dark d-inline-block">
+        <img src="{% static 'img/inventra-logo.svg' %}" alt="Inventra logo" width="52" height="52" class="mb-2">
+        <h1 class="h4 fw-bold mb-1">Create your Inventra account</h1>
+      </a>
       <p class="text-muted small">Track products, daily sales, expenses, and stock alerts.</p>
     </div>
     <div class="card">
