@@ -7,6 +7,16 @@
   <p class="text-muted small mb-0">Stock quantities update automatically and atomically when saved.</p>
 </div>
 
+{% if not has_products %}
+  <div class="alert alert-info d-flex align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <i class="bi bi-info-circle-fill me-2"></i>
+      You don't have any active products in your catalog yet. Add a product before recording a sale or purchase.
+    </div>
+    <a href="{% url 'inventory:product_create' %}" class="btn btn-sm btn-primary text-nowrap">Add Product</a>
+  </div>
+{% endif %}
+
 <form method="post" id="transactionForm">
   {% csrf_token %}
   <div class="row g-3">
@@ -191,6 +201,11 @@
         row.style.display = "none";
         recalculateTotal();
       });
+    }
+
+    const deleteCheckbox = row.querySelector("input[name$='-DELETE']");
+    if (deleteCheckbox && deleteCheckbox.checked) {
+      row.style.display = "none";
     }
 
     updateRowHintAndPrice(row, false);

@@ -129,3 +129,27 @@ class TransactionsAndReportsTests(TestCase):
         self.assertEqual(csv_response.status_code, 200)
         self.assertEqual(csv_response["Content-Type"], "text/csv")
         self.assertIn("Leather Wallet", csv_response.content.decode())
+
+    def test_csv_export_neutralizes_formula_prefixes(self) -> None:
+        formula_product = Product.objects.create(
+            owner=self.user,
+            name="=CMD('calc')",
+            sku="+SKU-1",
+            cost_price=Decimal("1.00"),
+            selling_price=Decimal("2.00"),
+            stock_quantity=5,
+            low_stock_threshold=1,
+        )
+        record_stock_transaction(
+            owner=self.user,
+            transaction_type=StockTransaction.TransactionType.SALE,
+            lines=[TransactionLineInput(product_id=formula_product.id, quantity=1)],
+        )
+        today = timezone.localdate()
+        self.client.force_login(self.user)
+        csv_response = self.client.get(
+            f"{reverse('dashboard:reports')}?date_from={today}&date_to={today}&export=csv"
+        )
+        body = csv_response.content.decode()
+        self.assertIn("'=CMD('calc')", body)
+        self.assertIn("'+SKU-1", body)

@@ -57,8 +57,8 @@ class TransactionCreateView(LoginRequiredMixin, View):
 
     template_name = "transactions/transaction_form.html"
 
-    def _build_product_catalog_json(self, user) -> str:
-        products = Product.objects.filter(owner=user).active().order_by("name")
+    def _render_form(self, request, header_form, formset):
+        products = Product.objects.filter(owner=request.user).active().order_by("name")
         payload = {
             str(p.id): {
                 "selling_price": str(p.selling_price),
@@ -67,7 +67,16 @@ class TransactionCreateView(LoginRequiredMixin, View):
             }
             for p in products
         }
-        return json.dumps(payload)
+        return render(
+            request,
+            self.template_name,
+            {
+                "header_form": header_form,
+                "formset": formset,
+                "has_products": bool(payload),
+                "product_catalog_json": json.dumps(payload),
+            },
+        )
 
     def get(self, request):
         default_type = request.GET.get("type", StockTransaction.TransactionType.SALE).upper()
@@ -79,15 +88,7 @@ class TransactionCreateView(LoginRequiredMixin, View):
 
         header_form = StockTransactionForm(initial={"transaction_type": default_type})
         formset = TransactionItemFormSet(form_kwargs={"owner": request.user})
-        return render(
-            request,
-            self.template_name,
-            {
-                "header_form": header_form,
-                "formset": formset,
-                "product_catalog_json": self._build_product_catalog_json(request.user),
-            },
-        )
+        return self._render_form(request, header_form, formset)
 
     def post(self, request):
         header_form = StockTransactionForm(request.POST)
@@ -125,15 +126,7 @@ class TransactionCreateView(LoginRequiredMixin, View):
                 except TransactionValidationError as exc:
                     messages.error(request, str(exc))
 
-        return render(
-            request,
-            self.template_name,
-            {
-                "header_form": header_form,
-                "formset": formset,
-                "product_catalog_json": self._build_product_catalog_json(request.user),
-            },
-        )
+        return self._render_form(request, header_form, formset)
 
 
 class TransactionDetailView(OwnerScopedMixin, DetailView):

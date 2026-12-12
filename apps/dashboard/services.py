@@ -101,7 +101,9 @@ def get_dashboard_metrics(owner) -> dict:
 
     recent_transactions = list(tx_qs.prefetch_related("items__product")[:6])
     low_stock_items = list(
-        active_products.low_stock().select_related("category").order_by("stock_quantity", "name")[:6]
+        active_products.low_stock()
+        .select_related("category")
+        .order_by("stock_quantity", "name")[:6]
     )
 
     return {

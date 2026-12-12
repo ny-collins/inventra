@@ -31,6 +31,14 @@ class DashboardView(LoginRequiredMixin, View):
         return render(request, self.template_name, metrics)
 
 
+def _csv_safe(value) -> str:
+    """Neutralize spreadsheet formula prefixes (=, +, -, @) in exported CSV cells."""
+    text = str(value)
+    if text and text[0] in {"=", "+", "-", "@"}:
+        return f"'{text}"
+    return text
+
+
 class ReportsView(LoginRequiredMixin, View):
     """Date-filtered sales, profit, and expense report with CSV export."""
 
@@ -61,8 +69,8 @@ class ReportsView(LoginRequiredMixin, View):
         for row in report["product_breakdown"]:
             writer.writerow(
                 [
-                    row["product__name"],
-                    row["product__sku"] or "-",
+                    _csv_safe(row["product__name"]),
+                    _csv_safe(row["product__sku"] or "-"),
                     row["units_sold"],
                     row["revenue"],
                     row["gross_profit"],

@@ -179,7 +179,5 @@ class Command(BaseCommand):
         )
 
         self.stdout.write(
-            self.style.SUCCESS(
-                f'Demo data seeded for user "{username}" (password: "{password}").'
-            )
+            self.style.SUCCESS(f'Demo data seeded for user "{username}" (password: "{password}").')
         )

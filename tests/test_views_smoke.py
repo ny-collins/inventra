@@ -41,10 +41,40 @@ class ViewsSmokeTests(TestCase):
             amount=Decimal("12.00"),
         )
 
-    def test_public_auth_pages_render(self) -> None:
+    def test_public_auth_pages_render_with_password_toggle(self) -> None:
         for name in ("accounts:login", "accounts:register"):
             with self.subTest(name=name):
-                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "password-toggle-btn")
+                self.assertContains(response, 'aria-label="Show password"')
+
+    def test_product_list_pagination_preserves_query_filters(self) -> None:
+        for idx in range(18):
+            Product.objects.create(
+                owner=self.user,
+                category=self.category,
+                name=f"Batch Item {idx:02d}",
+                sku=f"BAT-{idx:02d}",
+                cost_price=Decimal("2.00"),
+                selling_price=Decimal("5.00"),
+                stock_quantity=10,
+                low_stock_threshold=2,
+            )
+
+        self.client.force_login(self.user)
+        response = self.client.get(f"{reverse('inventory:product_list')}?q=Batch")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Page 1 of 2")
+        self.assertContains(response, "q=Batch")
+        self.assertContains(response, "page=2")
+
+    def test_transaction_create_shows_empty_catalog_guidance(self) -> None:
+        empty_user = User.objects.create_user(username="empty_shop", password="Password123!")
+        self.client.force_login(empty_user)
+        response = self.client.get(reverse("transactions:create"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Add a product before recording a sale or purchase")
 
     def test_authenticated_pages_render(self) -> None:
         self.client.force_login(self.user)
