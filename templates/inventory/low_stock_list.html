@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Low-Stock Alerts{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Low-Stock Alerts</h1>
+    <p class="text-muted small mb-0">Products at or below their reorder threshold.</p>
+  </div>
+  <a href="{% url 'transactions:create' %}?type=PURCHASE" class="btn btn-primary btn-sm">
+    <i class="bi bi-truck me-1"></i>Record Restock Purchase
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if products %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th class="text-end">Current Stock</th>
+              <th class="text-end">Threshold</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <td class="fw-semibold">{{ product.name }}</td>
+                <td class="text-muted">{{ product.sku|default:"—" }}</td>
+                <td>{{ product.category.name|default:"Uncategorized" }}</td>
+                <td class="text-end">
+                  <span class="badge {% if product.stock_quantity == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                    {{ product.stock_quantity }}
+                  </span>
+                </td>
+                <td class="text-end text-muted">{{ product.low_stock_threshold }}</td>
+                <td class="text-end">
+                  <a href="{% url 'inventory:product_edit' product.pk %}" class="btn btn-outline-secondary btn-sm">Update</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-check-circle fs-2 text-success d-block mb-2"></i>
+        All active products are stocked above their thresholds.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

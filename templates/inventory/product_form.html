@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-1">{% if object %}Edit Product{% else %}Add New Product{% endif %}</h1>
+  <p class="text-muted small mb-0">Set product pricing, initial stock, and low-stock alert threshold.</p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="{% if field.name == 'description' %}col-12{% elif field.name == 'is_active' %}col-12{% else %}col-md-6{% endif %}">
+                {% if field.field.widget.input_type == "checkbox" %}
+                  <div class="form-check">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}" class="form-check-label fw-semibold small">{{ field.label }}</label>
+                  </div>
+                {% else %}
+                  <label for="{{ field.id_for_label }}" class="form-label small fw-semibold">{{ field.label }}</label>
+                  {{ field }}
+                {% endif %}
+                {% if field.help_text %}
+                  <div class="form-text small">{{ field.help_text }}</div>
+                {% endif %}
+                {% for error in field.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save Product</button>
+            <a href="{% url 'inventory:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Sales &amp; Purchases{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Sales &amp; Purchase Transactions</h1>
+    <p class="text-muted small mb-0">Track customer sales and supplier restock orders.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'transactions:create' %}?type=PURCHASE" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-truck me-1"></i>New Purchase
+    </a>
+    <a href="{% url 'transactions:create' %}?type=SALE" class="btn btn-primary btn-sm">
+      <i class="bi bi-cart-plus me-1"></i>New Sale
+    </a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Transaction Type</label>
+        <select name="type" class="form-select form-select-sm">
+          <option value="">All Types</option>
+          <option value="SALE" {% if selected_type == "SALE" %}selected{% endif %}>Sales</option>
+          <option value="PURCHASE" {% if selected_type == "PURCHASE" %}selected{% endif %}>Purchases</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">From Date</label>
+        <input type="date" name="date_from" value="{{ date_from }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">To Date</label>
+        <input type="date" name="date_to" value="{{ date_to }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if transactions %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Reference</th>
+              <th>Type</th>
+              <th>Customer / Supplier</th>
+              <th>Items</th>
+              <th class="text-end">Total</th>
+              <th>Date</th>
+              <th class="text-end">View</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in transactions %}
+              <tr>
+                <td class="fw-semibold">{{ tx.reference }}</td>
+                <td>
+                  <span class="badge {% if tx.transaction_type == 'SALE' %}bg-success-subtle text-success{% else %}bg-primary-subtle text-primary{% endif %}">
+                    {{ tx.get_transaction_type_display }}
+                  </span>
+                </td>
+                <td class="text-muted">{{ tx.counterparty|default:"—" }}</td>
+                <td>{{ tx.items.count }} item{{ tx.items.count|pluralize }}</td>
+                <td class="text-end fw-semibold">{{ currency_symbol }}{{ tx.total_amount|floatformat:2|intcomma }}</td>
+                <td class="text-muted">{{ tx.occurred_at|date:"M d, Y H:i" }}</td>
+                <td class="text-end">
+                  <a href="{% url 'transactions:detail' tx.pk %}" class="btn btn-outline-secondary btn-sm">Receipt</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted small">No transactions found.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

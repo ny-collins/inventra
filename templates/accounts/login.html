@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block auth_content %}
+<div class="row justify-content-center">
+  <div class="col-md-5 col-lg-4">
+    <div class="text-center mb-4">
+      <div class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px;">
+        <i class="bi bi-box-seam-fill fs-4"></i>
+      </div>
+      <h1 class="h4 fw-bold mb-1">Inventra</h1>
+      <p class="text-muted small">Smart Inventory &amp; Business Management</p>
+    </div>
+    <div class="card">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-semibold mb-3">Sign in to your shop</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+          {% endif %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label small fw-semibold">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary w-100">Sign In</button>
+        </form>
+        <hr class="my-3">
+        <p class="text-center small text-muted mb-0">
+          New business owner? <a href="{% url 'accounts:register' %}">Create an account</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

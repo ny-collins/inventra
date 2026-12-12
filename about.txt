@@ -1,0 +1,35 @@
+==============
+Project Title
+==============
+Inventra – Smart Inventory and Business Management System
+
+====================
+Project Description
+====================
+Inventra is a web-based inventory and business management application designed to help small and medium-sized businesses manage their daily operations more efficiently. The application aims to address common challenges faced by business owners, such as poor inventory management, inaccurate record-keeping, difficulties tracking sales and losses resulting from overstocking or running out of products.
+
+The platform will provide business owners with a centralised system where they can manage their products, monitor stock levels, record daily sales and purchases, track business expenses and generate sales reports.
+
+Users will be able to register and log into their accounts, add new products, update product information, record transactions and view their available stock. The system will also provide low-stock notifications to alert business owners when products are running low and need restocking.
+
+Additionally, Inventra will incorporate a dashboard displaying important business information, including total products, available stock, daily sales and sales performance. In future improvements, the application may include data analytics features to identify sales trends and help business owners make better purchasing and inventory decisions.
+
+The primary target users are small shop owners, retailers, boutiques and other small business operators who need an affordable and easy-to-use digital solution for managing their businesses.
+
+The main objective of Inventra is to improve business efficiency, promote accurate record-keeping, minimise inventory losses and support informed business decision-making through technology.
+
+The application will be developed using HTML, CSS, Bootstrap, Python and Django, with SQLite as the database management system.
+
+========================================
+SDGs the project aligns with (possibly)
+========================================
+SDG 8 - Decent Work and Economic Growth
+SDG 9 - Industry, Innovation and Infrastructure
+SDG 12 - Responsible Consumption and Production
+
+===========================
+Description on SDG support
+===========================
+The Inventra project primarily aligns with Sustainable Development Goal 8 (Decent Work and Economic Growth) by supporting small and medium-sized businesses through improved inventory management, accurate record-keeping and increased operational efficiency.
+
+It also contributes to SDG 9 (Industry, Innovation and Infrastructure) by introducing digital solutions to traditional business management processes, and SDG 12 (Responsible Consumption and Production) by helping businesses monitor stock levels and minimise unnecessary waste.

@@ -1,0 +1,78 @@
+:root {
+  --inventra-primary: #1d4ed8;
+  --inventra-primary-soft: #eff6ff;
+  --inventra-surface: #f8fafc;
+  --inventra-sidebar-bg: #0f172a;
+  --inventra-sidebar-text: #cbd5e1;
+  --inventra-border: #e2e8f0;
+}
+
+body {
+  background-color: var(--inventra-surface);
+  color: #0f172a;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.inventra-shell {
+  min-height: 100vh;
+}
+
+.inventra-sidebar {
+  width: 250px;
+  background-color: var(--inventra-sidebar-bg);
+  color: var(--inventra-sidebar-text);
+  flex-shrink: 0;
+}
+
+.inventra-sidebar .nav-link {
+  color: var(--inventra-sidebar-text);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.inventra-sidebar .nav-link:hover,
+.inventra-sidebar .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.kpi-card {
+  border: 1px solid var(--inventra-border);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.card {
+  border-color: var(--inventra-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+}

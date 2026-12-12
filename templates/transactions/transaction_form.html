@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Record Transaction{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-1">Record Sale or Stock Purchase</h1>
+  <p class="text-muted small mb-0">Stock quantities update automatically and atomically when saved.</p>
+</div>
+
+<form method="post" id="transactionForm">
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header bg-white py-3">
+          <h2 class="h6 fw-bold mb-0">Transaction Details</h2>
+        </div>
+        <div class="card-body">
+          {% for field in header_form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label small fw-semibold">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+            <span class="fw-semibold text-muted small">Estimated Total</span>
+            <span class="fs-5 fw-bold text-primary" id="estimatedGrandTotal">{{ currency_symbol }}0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h2 class="h6 fw-bold mb-0">Line Items</h2>
+          <button type="button" id="addLineBtn" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Line
+          </button>
+        </div>
+        <div class="card-body">
+          {{ formset.management_form }}
+          {% if formset.non_form_errors %}
+            <div class="alert alert-danger small">{{ formset.non_form_errors }}</div>
+          {% endif %}
+
+          <div id="lineItemsContainer" class="d-flex flex-column gap-3">
+            {% for item_form in formset %}
+              <div class="line-item-row border rounded-3 p-3 bg-light-subtle">
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Product</label>
+                    {{ item_form.product }}
+                    <div class="form-text small stock-hint"></div>
+                    {% for error in item_form.product.errors %}
+                      <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold">Qty</label>
+                    {{ item_form.quantity }}
+                    {% for error in item_form.quantity.errors %}
+                      <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label class="form-label small fw-semibold">Unit Price ({{ currency_symbol }})</label>
+                    {{ item_form.unit_price }}
+                    {% for error in item_form.unit_price.errors %}
+                      <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                  <div class="col-md-2 text-end">
+                    <div class="d-none">{{ item_form.DELETE }}</div>
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-line-btn w-100">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save Transaction</button>
+            <a href="{% url 'transactions:list' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<template id="emptyLineTemplate">
+  <div class="line-item-row border rounded-3 p-3 bg-light-subtle">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Product</label>
+        {{ formset.empty_form.product }}
+        <div class="form-text small stock-hint"></div>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold">Qty</label>
+        {{ formset.empty_form.quantity }}
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small fw-semibold">Unit Price ({{ currency_symbol }})</label>
+        {{ formset.empty_form.unit_price }}
+      </div>
+      <div class="col-md-2 text-end">
+        <div class="d-none">{{ formset.empty_form.DELETE }}</div>
+        <button type="button" class="btn btn-outline-danger btn-sm remove-line-btn w-100">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const productCatalog = {{ product_catalog_json|safe }};
+  const txTypeSelect = document.getElementById("id_transaction_type");
+  const container = document.getElementById("lineItemsContainer");
+  const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+  const addLineBtn = document.getElementById("addLineBtn");
+  const emptyTemplate = document.getElementById("emptyLineTemplate");
+  const currencySymbol = "{{ currency_symbol|escapejs }}";
+
+  function updateRowHintAndPrice(row, forcePriceUpdate) {
+    const productSelect = row.querySelector("select[name$='-product']");
+    const priceInput = row.querySelector("input[name$='-unit_price']");
+    const hintEl = row.querySelector(".stock-hint");
+    const productId = productSelect ? productSelect.value : "";
+
+    if (!productId || !productCatalog[productId]) {
+      if (hintEl) hintEl.textContent = "";
+      return;
+    }
+
+    const info = productCatalog[productId];
+    if (hintEl) {
+      hintEl.textContent = `Available stock: ${info.stock}`;
+    }
+    if (priceInput && (forcePriceUpdate || !priceInput.value)) {
+      const isSale = !txTypeSelect || txTypeSelect.value === "SALE";
+      priceInput.value = isSale ? info.selling_price : info.cost_price;
+    }
+  }
+
+  function recalculateTotal() {
+    let total = 0;
+    container.querySelectorAll(".line-item-row").forEach((row) => {
+      const deleteCheckbox = row.querySelector("input[name$='-DELETE']");
+      if (row.style.display === "none" || (deleteCheckbox && deleteCheckbox.checked)) return;
+      const qty = parseFloat(row.querySelector("input[name$='-quantity']")?.value || "0");
+      const price = parseFloat(row.querySelector("input[name$='-unit_price']")?.value || "0");
+      if (!isNaN(qty) && !isNaN(price)) {
+        total += qty * price;
+      }
+    });
+    document.getElementById("estimatedGrandTotal").textContent = `${currencySymbol}${total.toFixed(2)}`;
+  }
+
+  function bindRow(row) {
+    const productSelect = row.querySelector("select[name$='-product']");
+    const qtyInput = row.querySelector("input[name$='-quantity']");
+    const priceInput = row.querySelector("input[name$='-unit_price']");
+    const removeBtn = row.querySelector(".remove-line-btn");
+
+    if (productSelect) {
+      productSelect.addEventListener("change", () => {
+        updateRowHintAndPrice(row, true);
+        recalculateTotal();
+      });
+    }
+    if (qtyInput) qtyInput.addEventListener("input", recalculateTotal);
+    if (priceInput) priceInput.addEventListener("input", recalculateTotal);
+
+    if (removeBtn) {
+      removeBtn.addEventListener("click", () => {
+        const visibleRows = Array.from(container.querySelectorAll(".line-item-row"))
+          .filter((r) => r.style.display !== "none");
+        if (visibleRows.length <= 1) return;
+        const deleteCheckbox = row.querySelector("input[name$='-DELETE']");
+        if (deleteCheckbox) deleteCheckbox.checked = true;
+        row.style.display = "none";
+        recalculateTotal();
+      });
+    }
+
+    updateRowHintAndPrice(row, false);
+  }
+
+  container.querySelectorAll(".line-item-row").forEach(bindRow);
+  recalculateTotal();
+
+  if (txTypeSelect) {
+    txTypeSelect.addEventListener("change", () => {
+      container.querySelectorAll(".line-item-row").forEach((row) => updateRowHintAndPrice(row, true));
+      recalculateTotal();
+    });
+  }
+
+  addLineBtn.addEventListener("click", () => {
+    const formIdx = parseInt(totalFormsInput.value, 10);
+    const html = emptyTemplate.innerHTML.replaceAll("__prefix__", formIdx);
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = html.trim();
+    const newRow = wrapper.firstElementChild;
+    container.appendChild(newRow);
+    totalFormsInput.value = formIdx + 1;
+    bindRow(newRow);
+    recalculateTotal();
+  });
+</script>
+{% endblock %}

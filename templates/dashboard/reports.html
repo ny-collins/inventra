@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Sales &amp; Profit Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Sales &amp; Financial Reports</h1>
+    <p class="text-muted small mb-0">Analyze revenue, restocking purchases, operating expenses, and estimated margins.</p>
+  </div>
+  <a href="?date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}&export=csv" class="btn btn-outline-success btn-sm no-print">
+    <i class="bi bi-download me-1"></i>Export CSV
+  </a>
+</div>
+
+<div class="card mb-4 no-print">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-sm-4 col-md-3">
+        <label class="form-label small fw-semibold">From Date</label>
+        <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <label class="form-label small fw-semibold">To Date</label>
+        <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <button type="submit" class="btn btn-primary btn-sm">Apply Range</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="kpi-card p-3">
+      <div class="text-muted small">Sales Revenue ({{ sales_count }} orders)</div>
+      <div class="fs-4 fw-bold text-success mt-1">{{ currency_symbol }}{{ sales_revenue|floatformat:2|intcomma }}</div>
+      <div class="small text-muted">{{ units_sold|intcomma }} units sold</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="kpi-card p-3">
+      <div class="text-muted small">Stock Purchases</div>
+      <div class="fs-4 fw-bold text-primary mt-1">{{ currency_symbol }}{{ purchases_total|floatformat:2|intcomma }}</div>
+      <div class="small text-muted">Restocking spend</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="kpi-card p-3">
+      <div class="text-muted small">Operating Expenses</div>
+      <div class="fs-4 fw-bold text-danger mt-1">{{ currency_symbol }}{{ expenses_total|floatformat:2|intcomma }}</div>
+      <div class="small text-muted">Rent, utilities, supplies, etc.</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="kpi-card p-3">
+      <div class="text-muted small">Estimated Net Profit</div>
+      <div class="fs-4 fw-bold {% if net_profit >= 0 %}text-success{% else %}text-danger{% endif %} mt-1">
+        {{ currency_symbol }}{{ net_profit|floatformat:2|intcomma }}
+      </div>
+      <div class="small text-muted">Gross profit: {{ currency_symbol }}{{ gross_profit|floatformat:2|intcomma }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Sales Breakdown by Product</h2>
+      </div>
+      <div class="card-body p-0">
+        {% if product_breakdown %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th class="text-end">Units Sold</th>
+                  <th class="text-end">Revenue</th>
+                  <th class="text-end">Gross Profit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in product_breakdown %}
+                  <tr>
+                    <td class="fw-medium">{{ row.product__name }}</td>
+                    <td class="text-muted">{{ row.product__sku|default:"—" }}</td>
+                    <td class="text-end">{{ row.units_sold }}</td>
+                    <td class="text-end fw-semibold">{{ currency_symbol }}{{ row.revenue|floatformat:2|intcomma }}</td>
+                    <td class="text-end text-success">{{ currency_symbol }}{{ row.gross_profit|floatformat:2|intcomma }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No sales found in this date range.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Expenses by Category</h2>
+      </div>
+      <div class="card-body p-0">
+        {% if expense_breakdown %}
+          <ul class="list-group list-group-flush">
+            {% for row in expense_breakdown %}
+              <li class="list-group-item d-flex justify-content-between align-items-center small py-3">
+                <span>{{ row.category_label }}</span>
+                <span class="fw-semibold text-danger">{{ currency_symbol }}{{ row.total|floatformat:2|intcomma }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No expenses recorded in this date range.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

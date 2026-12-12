@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Business Expenses{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Business Expenses</h1>
+    <p class="text-muted small mb-0">Track rent, utilities, supplies, transport, and other operating costs.</p>
+  </div>
+  <a href="{% url 'expenses:create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Record Expense
+  </a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for value, label in categories %}
+            <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">From Date</label>
+        <input type="date" name="date_from" value="{{ date_from }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">To Date</label>
+        <input type="date" name="date_to" value="{{ date_to }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3 d-flex justify-content-between align-items-center">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <span class="small fw-semibold text-danger">Total: {{ currency_symbol }}{{ filtered_total|floatformat:2|intcomma }}</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if expenses %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th class="text-end">Amount</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for expense in expenses %}
+              <tr>
+                <td class="fw-semibold">{{ expense.title }}</td>
+                <td><span class="badge bg-light text-dark border">{{ expense.get_category_display }}</span></td>
+                <td class="text-muted">{{ expense.incurred_on|date:"M d, Y" }}</td>
+                <td class="text-end fw-semibold text-danger">{{ currency_symbol }}{{ expense.amount|floatformat:2|intcomma }}</td>
+                <td class="text-end">
+                  <a href="{% url 'expenses:edit' expense.pk %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                  <a href="{% url 'expenses:delete' expense.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted small">No expenses recorded yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

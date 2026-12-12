@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Transaction {{ transaction.reference }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+  <a href="{% url 'transactions:list' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Transactions</a>
+  <button type="button" onclick="window.print()" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-printer me-1"></i>Print Receipt
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-3">
+      <div>
+        <h1 class="h5 fw-bold mb-1">{{ business_name }}</h1>
+        <div class="text-muted small">Reference: <strong>{{ transaction.reference }}</strong></div>
+        <div class="text-muted small">Date: {{ transaction.occurred_at|date:"M d, Y H:i" }}</div>
+      </div>
+      <div class="text-end">
+        <span class="badge {% if transaction.transaction_type == 'SALE' %}bg-success{% else %}bg-primary{% endif %} fs-6">
+          {{ transaction.get_transaction_type_display }}
+        </span>
+        {% if transaction.counterparty %}
+          <div class="small text-muted mt-1">{{ transaction.counterparty }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm mb-3">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th class="text-end">Qty</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in transaction.items.all %}
+            <tr>
+              <td>{{ item.product.name }}</td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end">{{ currency_symbol }}{{ item.unit_price|floatformat:2|intcomma }}</td>
+              <td class="text-end fw-semibold">{{ currency_symbol }}{{ item.line_total|floatformat:2|intcomma }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <th colspan="3" class="text-end">Total Amount</th>
+            <th class="text-end fs-6">{{ currency_symbol }}{{ transaction.total_amount|floatformat:2|intcomma }}</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    {% if transaction.notes %}
+      <div class="small text-muted">
+        <strong>Notes:</strong> {{ transaction.notes }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

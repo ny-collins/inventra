@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Business Dashboard</h1>
+    <p class="text-muted small mb-0">Live overview of stock levels, daily sales, and business performance.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'transactions:create' %}?type=PURCHASE" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-truck me-1"></i>Record Restock
+    </a>
+    <a href="{% url 'transactions:create' %}?type=SALE" class="btn btn-primary btn-sm">
+      <i class="bi bi-cart-plus me-1"></i>New Sale
+    </a>
+  </div>
+</div>
+
+{% if low_stock_count > 0 %}
+  <div class="alert alert-warning d-flex align-items-center justify-content-between gap-3 mb-4" role="alert">
+    <div>
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Low-Stock Alert:</strong> {{ low_stock_count }} product{{ low_stock_count|pluralize }} need{{ low_stock_count|pluralize:"s," }} restocking.
+    </div>
+    <a href="{% url 'inventory:low_stock_list' %}" class="btn btn-sm btn-warning fw-semibold">Review Alerts</a>
+  </div>
+{% endif %}
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small">Active Products</div>
+          <div class="fs-4 fw-bold mt-1">{{ total_products|intcomma }}</div>
+          <div class="small text-muted">{{ total_stock_units|intcomma }} total units</div>
+        </div>
+        <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small">Inventory Value (Cost)</div>
+          <div class="fs-4 fw-bold mt-1">{{ currency_symbol }}{{ stock_cost_value|floatformat:2|intcomma }}</div>
+          <div class="small text-muted">Available stock valuation</div>
+        </div>
+        <div class="kpi-icon bg-info-subtle text-info"><i class="bi bi-safe"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small">Today's Sales</div>
+          <div class="fs-4 fw-bold mt-1 text-success">{{ currency_symbol }}{{ daily_sales|floatformat:2|intcomma }}</div>
+          <div class="small text-muted">30d: {{ currency_symbol }}{{ monthly_sales|floatformat:2|intcomma }}</div>
+        </div>
+        <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small">30-Day Expenses</div>
+          <div class="fs-4 fw-bold mt-1 text-danger">{{ currency_symbol }}{{ monthly_expenses|floatformat:2|intcomma }}</div>
+          <div class="small text-muted">{{ low_stock_count }} low-stock item{{ low_stock_count|pluralize }}</div>
+        </div>
+        <div class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-receipt"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart & Top Sellers -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">14-Day Sales vs. Expenses Performance</h2>
+        <a href="{% url 'dashboard:reports' %}" class="small text-decoration-none">Full Report &rarr;</a>
+      </div>
+      <div class="card-body">
+        <canvas id="salesPerformanceChart" height="115"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Top Products (30 Days)</h2>
+      </div>
+      <div class="card-body p-0">
+        {% if top_products %}
+          <ul class="list-group list-group-flush">
+            {% for item in top_products %}
+              <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                <div>
+                  <div class="fw-semibold small">{{ item.product__name }}</div>
+                  <div class="text-muted small">{{ item.units_sold }} units sold</div>
+                </div>
+                <span class="fw-semibold text-success small">{{ currency_symbol }}{{ item.revenue|floatformat:2|intcomma }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="p-4 text-center text-muted small">Record your first sale to see top-performing products.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Low-Stock Watchlist & Recent Transactions -->
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">Low-Stock Watchlist</h2>
+        <a href="{% url 'inventory:low_stock_list' %}" class="small text-decoration-none">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if low_stock_items %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th class="text-end">Stock</th>
+                  <th class="text-end">Threshold</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for product in low_stock_items %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'inventory:product_edit' product.pk %}" class="text-decoration-none fw-medium">{{ product.name }}</a>
+                    </td>
+                    <td class="text-end">
+                      <span class="badge {% if product.stock_quantity == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                        {{ product.stock_quantity }}
+                      </span>
+                    </td>
+                    <td class="text-end text-muted">{{ product.low_stock_threshold }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No low-stock items right now.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">Recent Transactions</h2>
+        <a href="{% url 'transactions:list' %}" class="small text-decoration-none">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_transactions %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Reference</th>
+                  <th>Type</th>
+                  <th>Counterparty</th>
+                  <th class="text-end">Total</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for tx in recent_transactions %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'transactions:detail' tx.pk %}" class="fw-semibold text-decoration-none">{{ tx.reference }}</a>
+                    </td>
+                    <td>
+                      <span class="badge {% if tx.transaction_type == 'SALE' %}bg-success-subtle text-success{% else %}bg-primary-subtle text-primary{% endif %}">
+                        {{ tx.get_transaction_type_display }}
+                      </span>
+                    </td>
+                    <td class="text-muted">{{ tx.counterparty|default:"—" }}</td>
+                    <td class="text-end fw-semibold">{{ currency_symbol }}{{ tx.total_amount|floatformat:2|intcomma }}</td>
+                    <td class="text-muted">{{ tx.occurred_at|date:"M d, H:i" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No transactions recorded yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ chart_sales|json_script:"chart-sales-data" }}
+{{ chart_expenses|json_script:"chart-expenses-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const labels = JSON.parse(document.getElementById("chart-labels-data").textContent);
+  const salesData = JSON.parse(document.getElementById("chart-sales-data").textContent);
+  const expensesData = JSON.parse(document.getElementById("chart-expenses-data").textContent);
+
+  const ctx = document.getElementById("salesPerformanceChart");
+  if (ctx) {
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Sales ({{ currency_symbol }})",
+            data: salesData,
+            backgroundColor: "rgba(29, 78, 216, 0.8)",
+            borderRadius: 4
+          },
+          {
+            label: "Expenses ({{ currency_symbol }})",
+            data: expensesData,
+            backgroundColor: "rgba(220, 38, 38, 0.65)",
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: "bottom" } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+</script>
+{% endblock %}

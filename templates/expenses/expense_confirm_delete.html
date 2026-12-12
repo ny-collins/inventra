@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete Expense{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h5 fw-bold mb-2">Delete expense "{{ object.title }}"?</h1>
+        <p class="text-muted small">This permanently removes the expense from your reports.</p>
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Confirm Delete</button>
+          <a href="{% url 'expenses:list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
