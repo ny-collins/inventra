@@ -8,7 +8,7 @@ from django.shortcuts import redirect, render
 from django.views import View
 from django.views.generic import DetailView, ListView
 
-from apps.common import OwnerScopedMixin
+from apps.common import OwnerScopedMixin, normalize_date_range, parse_iso_date
 from apps.inventory.models import Product
 from apps.transactions.forms import StockTransactionForm, TransactionItemFormSet
 from apps.transactions.models import StockTransaction
@@ -27,11 +27,15 @@ class TransactionListView(OwnerScopedMixin, ListView):
     context_object_name = "transactions"
     paginate_by = 15
 
+    def _parsed_date_range(self):
+        raw_from = self.request.GET.get("date_from", "").strip()
+        raw_to = self.request.GET.get("date_to", "").strip()
+        return normalize_date_range(parse_iso_date(raw_from), parse_iso_date(raw_to))
+
     def get_queryset(self):
         qs = super().get_queryset().prefetch_related("items__product")
         tx_type = self.request.GET.get("type", "").strip().upper()
-        date_from = self.request.GET.get("date_from", "").strip()
-        date_to = self.request.GET.get("date_to", "").strip()
+        date_from, date_to = self._parsed_date_range()
 
         if tx_type in {
             StockTransaction.TransactionType.SALE,
@@ -46,9 +50,10 @@ class TransactionListView(OwnerScopedMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        date_from, date_to = self._parsed_date_range()
         context["selected_type"] = self.request.GET.get("type", "").strip().upper()
-        context["date_from"] = self.request.GET.get("date_from", "").strip()
-        context["date_to"] = self.request.GET.get("date_to", "").strip()
+        context["date_from"] = date_from.isoformat() if date_from else ""
+        context["date_to"] = date_to.isoformat() if date_to else ""
         return context
 
 

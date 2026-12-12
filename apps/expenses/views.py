@@ -7,7 +7,7 @@ from django.db.models import Sum
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from apps.common import OwnerScopedMixin
+from apps.common import OwnerScopedMixin, normalize_date_range, parse_iso_date
 from apps.expenses.forms import ExpenseForm
 from apps.expenses.models import Expense
 
@@ -20,11 +20,15 @@ class ExpenseListView(OwnerScopedMixin, ListView):
     context_object_name = "expenses"
     paginate_by = 15
 
+    def _parsed_date_range(self):
+        raw_from = self.request.GET.get("date_from", "").strip()
+        raw_to = self.request.GET.get("date_to", "").strip()
+        return normalize_date_range(parse_iso_date(raw_from), parse_iso_date(raw_to))
+
     def get_queryset(self):
         qs = super().get_queryset()
         category = self.request.GET.get("category", "").strip().upper()
-        date_from = self.request.GET.get("date_from", "").strip()
-        date_to = self.request.GET.get("date_to", "").strip()
+        date_from, date_to = self._parsed_date_range()
 
         if category in dict(Expense.ExpenseCategory.choices):
             qs = qs.filter(category=category)
@@ -38,11 +42,12 @@ class ExpenseListView(OwnerScopedMixin, ListView):
         context = super().get_context_data(**kwargs)
         filtered_qs = self.get_queryset()
         total = filtered_qs.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+        date_from, date_to = self._parsed_date_range()
         context["filtered_total"] = total
         context["categories"] = Expense.ExpenseCategory.choices
         context["selected_category"] = self.request.GET.get("category", "").strip().upper()
-        context["date_from"] = self.request.GET.get("date_from", "").strip()
-        context["date_to"] = self.request.GET.get("date_to", "").strip()
+        context["date_from"] = date_from.isoformat() if date_from else ""
+        context["date_to"] = date_to.isoformat() if date_to else ""
         return context
 
 

@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.inventory.models import Product
@@ -40,6 +41,13 @@ class StockTransaction(models.Model):
 
     class Meta:
         ordering = ["-occurred_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "reference"],
+                condition=~Q(reference=""),
+                name="unique_nonempty_reference_per_owner",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.get_transaction_type_display()} {self.reference or self.pk}"
@@ -63,6 +71,13 @@ class TransactionItem(models.Model):
         max_digits=12,
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0.00"))],
+    )
+    unit_cost = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Snapshot of product unit cost when the transaction was recorded.",
     )
     line_total = models.DecimalField(
         max_digits=12,

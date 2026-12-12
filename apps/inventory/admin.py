@@ -25,3 +25,8 @@ class ProductAdmin(admin.ModelAdmin):
     )
     list_filter = ("is_active", "category")
     search_fields = ("name", "sku", "owner__username")
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj is not None:
+            return ("stock_quantity",)
+        return ()

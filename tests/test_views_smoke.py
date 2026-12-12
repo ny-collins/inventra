@@ -41,13 +41,25 @@ class ViewsSmokeTests(TestCase):
             amount=Decimal("12.00"),
         )
 
-    def test_public_auth_pages_render_with_password_toggle(self) -> None:
+    def test_public_auth_pages_render_with_password_toggle_and_favicon(self) -> None:
         for name in ("accounts:login", "accounts:register"):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, "password-toggle-btn")
                 self.assertContains(response, 'aria-label="Show password"')
+                self.assertContains(response, "inventra-logo.svg")
+
+    def test_malformed_and_reversed_date_filters_do_not_crash(self) -> None:
+        self.client.force_login(self.user)
+        for name in ("transactions:list", "expenses:list", "dashboard:reports"):
+            with self.subTest(name=name):
+                bad = self.client.get(f"{reverse(name)}?date_from=not-a-date&date_to=2026-99-99")
+                self.assertEqual(bad.status_code, 200)
+                reversed_range = self.client.get(
+                    f"{reverse(name)}?date_from=2026-12-31&date_to=2026-01-01"
+                )
+                self.assertEqual(reversed_range.status_code, 200)
 
     def test_product_list_pagination_preserves_query_filters(self) -> None:
         for idx in range(18):

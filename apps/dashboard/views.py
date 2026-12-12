@@ -1,7 +1,7 @@
 """Dashboard and sales reporting views."""
 
 import csv
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponse
@@ -9,16 +9,8 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views import View
 
+from apps.common import normalize_date_range, parse_iso_date
 from apps.dashboard.services import get_dashboard_metrics, get_sales_report
-
-
-def _parse_date(raw: str, fallback: date) -> date:
-    if not raw:
-        return fallback
-    try:
-        return date.fromisoformat(raw)
-    except ValueError:
-        return fallback
 
 
 class DashboardView(LoginRequiredMixin, View):
@@ -32,9 +24,10 @@ class DashboardView(LoginRequiredMixin, View):
 
 
 def _csv_safe(value) -> str:
-    """Neutralize spreadsheet formula prefixes (=, +, -, @) in exported CSV cells."""
+    """Neutralize spreadsheet formula payloads (including leading whitespace/control chars)."""
     text = str(value)
-    if text and text[0] in {"=", "+", "-", "@"}:
+    stripped = text.lstrip(" \t\r\n")
+    if stripped and stripped[0] in {"=", "+", "-", "@"} or (text and text[0] in {"\t", "\r", "\n"}):
         return f"'{text}"
     return text
 
@@ -47,10 +40,9 @@ class ReportsView(LoginRequiredMixin, View):
     def get(self, request):
         today = timezone.localdate()
         default_from = today - timedelta(days=29)
-        date_from = _parse_date(request.GET.get("date_from", "").strip(), default_from)
-        date_to = _parse_date(request.GET.get("date_to", "").strip(), today)
-        if date_from > date_to:
-            date_from, date_to = date_to, date_from
+        parsed_from = parse_iso_date(request.GET.get("date_from")) or default_from
+        parsed_to = parse_iso_date(request.GET.get("date_to")) or today
+        date_from, date_to = normalize_date_range(parsed_from, parsed_to)
 
         report = get_sales_report(request.user, date_from, date_to)
 

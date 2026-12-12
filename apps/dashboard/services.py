@@ -45,11 +45,13 @@ def get_dashboard_metrics(owner) -> dict:
     monthly_sales = tx_qs.filter(
         transaction_type=StockTransaction.TransactionType.SALE,
         occurred_at__date__gte=start_30d,
+        occurred_at__date__lte=today,
     ).aggregate(total=Coalesce(Sum("total_amount"), ZERO))["total"]
 
     monthly_expenses = Expense.objects.filter(
         owner=owner,
         incurred_on__gte=start_30d,
+        incurred_on__lte=today,
     ).aggregate(total=Coalesce(Sum("amount"), ZERO))["total"]
 
     # Build continuous 14-day series for Chart.js.
@@ -90,6 +92,7 @@ def get_dashboard_metrics(owner) -> dict:
             transaction__owner=owner,
             transaction__transaction_type=StockTransaction.TransactionType.SALE,
             transaction__occurred_at__date__gte=start_30d,
+            transaction__occurred_at__date__lte=today,
         )
         .values("product__name", "product__sku")
         .annotate(
@@ -148,7 +151,7 @@ def get_sales_report(owner, date_from: date, date_to: date) -> dict:
         profit=Coalesce(
             Sum(
                 ExpressionWrapper(
-                    (F("unit_price") - F("product__cost_price")) * F("quantity"),
+                    (F("unit_price") - F("unit_cost")) * F("quantity"),
                     output_field=DecimalField(max_digits=14, decimal_places=2),
                 )
             ),
@@ -165,7 +168,7 @@ def get_sales_report(owner, date_from: date, date_to: date) -> dict:
             gross_profit=Coalesce(
                 Sum(
                     ExpressionWrapper(
-                        (F("unit_price") - F("product__cost_price")) * F("quantity"),
+                        (F("unit_price") - F("unit_cost")) * F("quantity"),
                         output_field=DecimalField(max_digits=14, decimal_places=2),
                     )
                 ),

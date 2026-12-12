@@ -1,19 +1,24 @@
 """Tests for atomic transactions, expenses, dashboard metrics, and CSV reports."""
 
+from datetime import timedelta
 from decimal import Decimal
 
+from django.contrib.admin.sites import AdminSite
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.dashboard.services import get_dashboard_metrics, get_sales_report
 from apps.expenses.models import Expense
+from apps.inventory.admin import ProductAdmin
 from apps.inventory.models import Product
+from apps.transactions.admin import StockTransactionAdmin
 from apps.transactions.models import StockTransaction
 from apps.transactions.services import (
     InsufficientStockError,
     TransactionLineInput,
+    TransactionValidationError,
     record_stock_transaction,
 )
 
@@ -153,3 +158,86 @@ class TransactionsAndReportsTests(TestCase):
         body = csv_response.content.decode()
         self.assertIn("'=CMD('calc')", body)
         self.assertIn("'+SKU-1", body)
+
+    def test_csv_export_neutralizes_leading_whitespace_and_tabs(self) -> None:
+        ws_product = Product.objects.create(
+            owner=self.user,
+            name=" =1+1",
+            sku="\t@SUM(A1)",
+            cost_price=Decimal("1.00"),
+            selling_price=Decimal("3.00"),
+            stock_quantity=5,
+            low_stock_threshold=1,
+        )
+        record_stock_transaction(
+            owner=self.user,
+            transaction_type=StockTransaction.TransactionType.SALE,
+            lines=[TransactionLineInput(product_id=ws_product.id, quantity=1)],
+        )
+        today = timezone.localdate()
+        self.client.force_login(self.user)
+        csv_response = self.client.get(
+            f"{reverse('dashboard:reports')}?date_from={today}&date_to={today}&export=csv"
+        )
+        body = csv_response.content.decode()
+        self.assertIn("' =1+1", body)
+        self.assertIn("'\t@SUM(A1)", body)
+
+    def test_historical_gross_profit_unaffected_by_later_cost_change(self) -> None:
+        record_stock_transaction(
+            owner=self.user,
+            transaction_type=StockTransaction.TransactionType.SALE,
+            lines=[TransactionLineInput(product_id=self.product.id, quantity=2)],
+        )
+        # Cost doubles later; historical profit for earlier sale must stay based on 10.00.
+        self.product.cost_price = Decimal("18.00")
+        self.product.save(update_fields=["cost_price"])
+
+        today = timezone.localdate()
+        report = get_sales_report(self.user, today, today)
+        self.assertEqual(report["gross_profit"], Decimal("30.00"))
+
+    def test_future_dated_sale_excluded_from_30_day_dashboard_window(self) -> None:
+        record_stock_transaction(
+            owner=self.user,
+            transaction_type=StockTransaction.TransactionType.SALE,
+            lines=[TransactionLineInput(product_id=self.product.id, quantity=1)],
+            occurred_at=timezone.now() + timedelta(days=5),
+        )
+        metrics = get_dashboard_metrics(self.user)
+        self.assertEqual(metrics["monthly_sales"], Decimal("0.00"))
+
+    def test_duplicate_reference_and_quantity_overflow_raise_validation_error(self) -> None:
+        record_stock_transaction(
+            owner=self.user,
+            transaction_type=StockTransaction.TransactionType.PURCHASE,
+            lines=[TransactionLineInput(product_id=self.product.id, quantity=1)],
+            reference="REF-001",
+        )
+        with self.assertRaises(TransactionValidationError):
+            record_stock_transaction(
+                owner=self.user,
+                transaction_type=StockTransaction.TransactionType.PURCHASE,
+                lines=[TransactionLineInput(product_id=self.product.id, quantity=1)],
+                reference="REF-001",
+            )
+        with self.assertRaises(TransactionValidationError):
+            record_stock_transaction(
+                owner=self.user,
+                transaction_type=StockTransaction.TransactionType.PURCHASE,
+                lines=[TransactionLineInput(product_id=self.product.id, quantity=2_000_000)],
+            )
+
+    def test_admin_guards_protect_stock_and_transaction_audit(self) -> None:
+        request = RequestFactory().get("/admin/")
+        request.user = self.user
+        tx_admin = StockTransactionAdmin(StockTransaction, AdminSite())
+        self.assertFalse(tx_admin.has_add_permission(request))
+        self.assertFalse(tx_admin.has_change_permission(request))
+        self.assertFalse(tx_admin.has_delete_permission(request))
+
+        product_admin = ProductAdmin(Product, AdminSite())
+        self.assertEqual(
+            product_admin.get_readonly_fields(request, obj=self.product), ("stock_quantity",)
+        )
+        self.assertEqual(product_admin.get_readonly_fields(request, obj=None), ())
